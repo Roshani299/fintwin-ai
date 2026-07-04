@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinTwin AI — Digital CFO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+  :root{
+    --bg:#F8F8F1;
+    --panel:#FFFFFF;
+    --panel-2:#F2F1E5;
+    --panel-3:#E9E8D8;
+    --ink:#232619;
+    --line:#E1E0CD;
+    --line-soft:#EDECDD;
+    --text:#2B2F20;
+    --text-dim:#6B6E58;
+    --text-faint:#9C9E88;
+    --olive:#6E7C3E;
+    --olive-bright:#87954C;
+    --olive-pale:rgba(110,124,62,0.12);
+    --rust:#B5502C;
+    --rust-pale:rgba(181,80,44,0.12);
+    --amber:#B08628;
+    --amber-pale:rgba(176,134,40,0.12);
+    --steel:#5E7A8C;
+    --steel-pale:rgba(94,122,140,0.12);
+    --on-accent:#FFFFFF;
+    --shadow:0 1px 2px rgba(34,38,26,0.04), 0 6px 18px rgba(34,38,26,0.06);
+  }
+  body.dark-mode{
+    --bg:#13160F;
+    --panel:#1B1F17;
+    --panel-2:#232819;
+    --panel-3:#0F110B;
+    --ink:#F1F0E3;
+    --line:rgba(230,228,210,0.12);
+    --line-soft:rgba(230,228,210,0.07);
+    --text:#E7E4D4;
+    --text-dim:#A6A38D;
+    --text-faint:#6D6A58;
+    --olive:#9AB05C;
+    --olive-bright:#B4C97B;
+    --olive-pale:rgba(154,176,92,0.18);
+    --rust:#E07B4C;
+    --rust-pale:rgba(224,123,76,0.18);
+    --amber:#D9AE55;
+    --amber-pale:rgba(217,174,85,0.18);
+    --steel:#8FB0C4;
+    --steel-pale:rgba(143,176,196,0.16);
+    --on-accent:#141810;
+    --shadow:0 2px 6px rgba(0,0,0,0.3), 0 12px 30px rgba(0,0,0,0.35);
+  }
+  body.dark-mode .kpi, body.dark-mode .card, body.dark-mode table, body.dark-mode .collect-card, body.dark-mode .chat-shell{
+    box-shadow:var(--shadow);
+  }
+
+  /* ---------- Theme Toggle ---------- */
+  .theme-toggle{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    background:var(--panel-2); border:1px solid var(--line); border-radius:20px;
+    padding:5px 6px; cursor:pointer; margin-top:6px; user-select:none;
+  }
+  .theme-toggle-label{font-size:10px; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-dim); padding-left:6px;}
+  .theme-toggle-switch{
+    position:relative; width:34px; height:18px; background:var(--line); border-radius:20px; flex-shrink:0;
+    transition:background .2s ease;
+  }
+  body.dark-mode .theme-toggle-switch{ background:var(--olive); }
+  .theme-toggle-knob{
+    position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%;
+    background:var(--panel); box-shadow:0 1px 2px rgba(0,0,0,0.25);
+    transition:transform .2s ease, background .2s ease;
+    display:flex; align-items:center; justify-content:center; font-size:8px;
+  }
+  body.dark-mode .theme-toggle-knob{ transform:translateX(16px); background:var(--ink); }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 100% 0%, rgba(110,124,62,0.05), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 0% 100%, rgba(110,124,62,0.04), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:'IBM Plex Sans',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{
+    display:grid;
+    grid-template-columns:232px 1fr 290px;
+    min-height:100vh;
+  }
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    background:var(--panel);
+    border-right:1px solid var(--line);
+    padding:28px 18px 24px;
+    display:flex;
+    flex-direction:column;
+    gap:26px;
+  }
+  .brand{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding-bottom:20px;border-bottom:1px solid var(--line);}
+  .brand-mark{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:19px;
+    letter-spacing:0.06em;
+    color:var(--ink);
+    text-transform:uppercase;
+  }
+  .brand-mark span{color:var(--olive);}
+  .brand-tag{font-size:9px;color:var(--olive);letter-spacing:0.18em;text-transform:uppercase;}
+  .nav{display:flex;flex-direction:column;gap:2px;}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 10px;border-radius:5px;
+    font-size:11.5px;color:var(--text-dim);
+    text-transform:uppercase;letter-spacing:0.05em;
+    cursor:pointer;border:1px solid transparent;
+    transition:background .15s,color .15s;
+  }
+  .nav-item:hover{background:var(--panel-2);color:var(--ink);}
+  .nav-item.active{background:var(--olive-pale);color:var(--olive);border-color:rgba(110,124,62,0.22);font-weight:600;}
+  .nav-item .dot{width:5px;height:5px;border-radius:50%;background:var(--text-faint);flex-shrink:0;}
+  .nav-item.active .dot{background:var(--olive);}
+  .agents-block{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding-top:16px;border-top:1px solid var(--line);}
+  .agents-title{font-size:9.5px;text-transform:uppercase;letter-spacing:0.14em;color:var(--olive);margin-bottom:2px;}
+  .agent-row{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-dim);}
+  .agent-pulse{width:6px;height:6px;border-radius:50%;background:var(--olive);box-shadow:0 0 0 0 rgba(110,124,62,0.5);animation:pulse 2.2s infinite;flex-shrink:0;}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(110,124,62,0.45);}
+    70%{box-shadow:0 0 0 6px rgba(110,124,62,0);}
+    100%{box-shadow:0 0 0 0 rgba(110,124,62,0);}
+  }
+  /* ---------- Main ---------- */
+  .main{padding:28px 32px;overflow-y:auto;}
+  .view{display:none;}
+  .view.active{display:block;animation:fadein .25s ease;}
+  @keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+  .page-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--line);}
+  .page-title{font-family:'Fraunces',serif;font-size:27px;font-weight:500;margin:0;color:var(--ink);}
+  .page-sub{color:var(--text-dim);font-size:12.5px;margin-top:5px;letter-spacing:0.01em;}
+  .as-of{font-size:10.5px;color:var(--text-faint);font-family:'IBM Plex Mono',monospace;letter-spacing:0.05em;}
+
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:17px 19px;box-shadow:var(--shadow);border-top:2px solid var(--olive);}
+  .kpi-label{font-size:10px;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.09em;}
+  .kpi-value{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;margin-top:9px;font-variant-numeric:tabular-nums;color:var(--ink);}
+  .kpi-value.warn{color:var(--rust);}
+  .kpi-value.good{color:var(--olive);}
+  .kpi-delta{font-size:11px;margin-top:6px;color:var(--text-dim);}
+  .kpi-delta.up{color:var(--olive);}
+  .kpi-delta.down{color:var(--rust);}
+
+  .grid-2{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-bottom:16px;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:19px 20px;box-shadow:var(--shadow);}
+  .card-title{font-family:'Fraunces',serif;font-size:15px;font-weight:500;margin:0 0 4px 0;color:var(--ink);}
+  .card-sub{font-size:11.5px;color:var(--text-faint);margin-bottom:14px;}
+  .chart-wrap{height:220px;position:relative;}
+
+  .alert-list{display:flex;flex-direction:column;gap:10px;}
+  .alert{display:flex;gap:10px;padding:11px 13px;border-radius:4px;background:var(--panel-2);border-left:2px solid var(--amber);font-size:12.5px;line-height:1.45;color:var(--text-dim);}
+  .alert.risk{border-left-color:var(--rust);}
+  .alert.good{border-left-color:var(--olive);}
+  .alert b{color:var(--ink);}
+
+  /* ---------- Ledger table ---------- */
+  .toolbar{display:flex;gap:10px;margin-bottom:14px;align-items:center;}
+  .search{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:10px 12px;color:var(--text);font-size:13px;}
+  .search::placeholder{color:var(--text-faint);}
+  .filter-chip{padding:7px 13px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--text-dim);font-size:11px;letter-spacing:0.03em;text-transform:uppercase;cursor:pointer;}
+  .filter-chip.active{background:var(--olive-pale);color:var(--olive);border-color:rgba(110,124,62,0.25);}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:var(--shadow);}
+  th{text-align:left;font-size:9.5px;text-transform:uppercase;letter-spacing:0.08em;color:var(--olive);padding:13px 16px;border-bottom:1px solid var(--line);font-weight:600;background:var(--panel-3);}
+  td{padding:14px 16px;font-size:13px;border-bottom:1px solid var(--line-soft);color:var(--text-dim);}
+  tr:last-child td{border-bottom:none;}
+  .cust-name{font-weight:600;color:var(--ink);}
+  .cust-sector{font-size:11px;color:var(--text-faint);}
+  .due-amt{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;color:var(--text);}
+  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;}
+  .badge.current{background:var(--olive-pale);color:var(--olive);}
+  .badge.overdue{background:var(--amber-pale);color:var(--amber);}
+  .badge.critical{background:var(--rust-pale);color:var(--rust);}
+  .mini-btn{background:var(--panel-2);border:1px solid var(--line);color:var(--text-dim);padding:6px 12px;border-radius:4px;font-size:11px;letter-spacing:0.03em;cursor:pointer;}
+  .mini-btn:hover{color:var(--olive);border-color:var(--olive);}
+  .mini-btn.paid{color:var(--olive);}
+
+  /* ---------- Collections ---------- */
+  .collect-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .collect-card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:17px 18px;box-shadow:var(--shadow);}
+  .collect-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+  .collect-name{font-weight:600;font-size:14.5px;color:var(--ink);}
+  .collect-meta{font-size:11.5px;color:var(--text-faint);margin-top:2px;}
+  .collect-amt{font-family:'IBM Plex Mono',monospace;font-size:17px;color:var(--rust);text-align:right;}
+  .draft-box{background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:12px;font-size:12.5px;line-height:1.5;color:var(--text-dim);min-height:60px;white-space:pre-wrap;}
+  .draft-actions{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap;}
+  .btn-sm{padding:8px 14px;border-radius:4px;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--text-dim);}
+  .btn-sm.primary{background:var(--olive);border-color:var(--olive);color:var(--on-accent);font-weight:600;}
+  .btn-sm.primary:hover{background:var(--olive-bright);border-color:var(--olive-bright);}
+  .btn-sm:hover{color:var(--ink);border-color:var(--olive);}
+  .btn-sm:disabled{opacity:0.5;cursor:default;}
+  .sent-tag{font-size:11px;color:var(--olive);}
+
+  /* ---------- CFO Chat ---------- */
+  .chat-shell{display:flex;flex-direction:column;height:calc(100vh - 150px);background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:var(--shadow);}
+  .chat-log{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;}
+  .msg{max-width:72%;padding:11px 14px;border-radius:6px;font-size:13.5px;line-height:1.55;}
+  .msg.bot{background:var(--panel-2);align-self:flex-start;border-top-left-radius:2px;color:var(--text-dim);border:1px solid var(--line-soft);}
+  .msg.user{background:var(--olive);color:var(--on-accent);align-self:flex-end;border-top-right-radius:2px;font-weight:500;}
+  .msg.bot b{color:var(--olive);}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 14px;}
+  .chip{background:var(--panel-2);border:1px solid var(--line);color:var(--text-dim);font-size:11px;letter-spacing:0.02em;padding:7px 13px;border-radius:20px;cursor:pointer;}
+  .chip:hover{color:var(--olive);border-color:var(--olive);}
+  .chat-input-row{display:flex;gap:10px;padding:14px 16px;border-top:1px solid var(--line);}
+  .chat-input{flex:1;background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:11px 14px;color:var(--text);font-size:13.5px;}
+  .chat-send{background:var(--olive);border:none;color:var(--on-accent);padding:0 22px;border-radius:5px;cursor:pointer;font-size:11.5px;letter-spacing:0.05em;text-transform:uppercase;font-weight:600;}
+  .chat-send:hover{background:var(--olive-bright);}
+  .chat-send:disabled{opacity:0.5;cursor:default;}
+  .typing{display:flex;gap:4px;padding:2px 0;}
+  .typing span{width:5px;height:5px;background:var(--text-faint);border-radius:50%;animation:blink 1.2s infinite;}
+  .typing span:nth-child(2){animation-delay:0.2s;}
+  .typing span:nth-child(3){animation-delay:0.4s;}
+  @keyframes blink{0%,60%,100%{opacity:0.3;}30%{opacity:1;}}
+
+  /* ---------- Invoice Inbox (OCR) ---------- */
+  .ocr-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .dropzone{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:8px;padding:34px 18px;border:1.5px dashed var(--line);border-radius:6px;
+    background:var(--panel-2);cursor:pointer;text-align:center;transition:border-color .15s,background .15s;
+  }
+  .dropzone:hover, .dropzone.drag{border-color:var(--olive);background:var(--olive-pale);}
+  .dz-icon{font-size:26px;}
+  .dz-text{font-size:12.5px;color:var(--text-dim);}
+  .dz-link{color:var(--olive);font-weight:600;text-decoration:underline;}
+  .ocr-status{font-size:12px;color:var(--text-dim);margin-top:10px;font-family:'IBM Plex Mono',monospace;min-height:16px;}
+  .ocr-preview-empty{font-size:12.5px;color:var(--text-faint);padding:20px 0;text-align:center;}
+  .ocr-field-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dotted var(--line);font-size:12.5px;}
+  .ocr-field-row label{color:var(--text-faint);font-size:10.5px;text-transform:uppercase;letter-spacing:0.06em;}
+  .ocr-field-row input{background:var(--panel-2);border:1px solid var(--line);border-radius:4px;padding:5px 8px;font-size:12.5px;color:var(--text);width:58%;font-family:'IBM Plex Mono',monospace;text-align:right;}
+  .ocr-actions{display:flex;gap:8px;margin-top:14px;}
+  .ingest-list{display:flex;flex-direction:column;gap:0;}
+  .ingest-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dotted var(--line);font-size:12.5px;}
+  .ingest-row:last-child{border-bottom:none;}
+  .ingest-name{font-weight:600;color:var(--ink);}
+  .ingest-meta{font-size:11px;color:var(--text-faint);}
+  .ingest-empty{font-size:12.5px;color:var(--text-faint);padding:6px 0;}
+  .tag-ocr{display:inline-block;background:var(--steel-pale);color:var(--steel);font-size:9.5px;font-weight:600;padding:2px 8px;border-radius:20px;letter-spacing:0.04em;text-transform:uppercase;}
+
+  /* ---------- What-If Simulator ---------- */
+  .sim-layout{display:grid;grid-template-columns:0.85fr 1.3fr;gap:16px;}
+  .sim-controls{display:flex;flex-direction:column;gap:16px;}
+  .lever{display:flex;flex-direction:column;gap:6px;}
+  .lever-label{font-size:12.5px;font-weight:600;color:var(--ink);display:flex;justify-content:space-between;}
+  .lever-label span{font-family:'IBM Plex Mono',monospace;color:var(--olive);font-weight:600;}
+  .lever-hint{font-size:11px;color:var(--text-faint);}
+  .lever input[type="range"]{width:100%;accent-color:var(--olive);}
+  .lever input[type="number"]{width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:8px 10px;font-size:13px;color:var(--text);font-family:'IBM Plex Mono',monospace;}
+  .sim-summary{display:flex;gap:18px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap;}
+  .sim-stat{display:flex;flex-direction:column;gap:2px;}
+  .sim-stat-label{font-size:10px;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.07em;}
+  .sim-stat-value{font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:600;color:var(--ink);}
+  .sim-stat-value.pos{color:var(--olive);}
+  .sim-stat-value.neg{color:var(--rust);}
+  .tag-sim{display:inline-block;background:var(--rust-pale);color:var(--rust);font-size:9.5px;font-weight:600;padding:2px 8px;border-radius:20px;letter-spacing:0.04em;text-transform:uppercase;}
+
+  /* ---------- Ledger Tape (signature element) ---------- */
+  .tape-col{
+    background:var(--panel-3);
+    color:var(--text-dim);
+    border-left:1px solid var(--line);
+    padding:0;
+    display:flex;flex-direction:column;
+    position:relative;
+    overflow:hidden;
+  }
+  .tape-header{
+    padding:20px 16px 14px;
+    border-bottom:1px solid var(--line);
+    background:var(--panel-3);
+    position:sticky;top:0;
+    z-index:2;
+  }
+  .tape-header-title{font-family:'Fraunces',serif;font-size:12.5px;font-weight:500;letter-spacing:0.04em;color:var(--olive);}
+  .tape-header-sub{font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--text-faint);margin-top:4px;letter-spacing:0.03em;}
+  .tape-body{
+    flex:1;overflow-y:auto;padding:14px 16px 24px;
+    display:flex;flex-direction:column-reverse;
+    gap:0;
+  }
+  .tape-line{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;line-height:1.6;
+    padding:9px 0;
+    border-bottom:1px solid var(--line-soft);
+    animation:tapein .35s ease;
+  }
+  @keyframes tapein{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
+  .tape-line .t-time{color:var(--text-faint);font-size:9.5px;}
+  .tape-line .t-agent{display:block;font-weight:700;color:var(--ink);margin:3px 0;letter-spacing:0.02em;}
+  .tape-line .t-agent.acct{color:var(--olive);}
+  .tape-line .t-agent.audit{color:var(--amber);}
+  .tape-line .t-agent.tax{color:var(--steel);}
+  .tape-line .t-agent.collect{color:var(--rust);}
+  .tape-line .t-agent.cfo{color:var(--olive-bright);}
+  .tape-line .t-agent.ocr{color:var(--steel);}
+  .tape-line .t-agent.sim{color:var(--rust);}
+  .tape-line .t-msg{color:var(--text-dim);}
+  .tape-col::before{
+    content:"";
+    position:absolute;bottom:0;left:0;right:0;height:1px;
+    background:var(--line);
+    z-index:3;
+  }
+
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+
+  /* ---------- Undo Toast ---------- */
+  .undo-toast{
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(120%);
+    background:#20241A; border:1px solid var(--olive); color:#F4F3E8; padding:11px 16px; border-radius:6px;
+    font-size:12.5px; display:flex; align-items:center; gap:14px; z-index:50;
+    box-shadow:0 8px 24px rgba(0,0,0,0.35); transition:transform .25s ease;
+  }
+  .undo-toast.show{ transform:translateX(-50%) translateY(0); }
+  .undo-toast button{ background:none; border:none; color:#B7C48A; font-weight:600; font-size:12.5px; letter-spacing:0.04em; text-transform:uppercase; cursor:pointer; }
+  .undo-toast button:hover{ text-decoration:underline; }
+
+  /* ---------- Activity Log ---------- */
+  .log-list{display:flex;flex-direction:column;}
+  .log-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dotted var(--line);font-size:12.5px;}
+  .log-row:last-child{border-bottom:none;}
+  .log-main{display:flex;flex-direction:column;gap:2px;}
+  .log-msg{color:var(--text-dim);}
+  .log-meta{font-size:10.5px;color:var(--text-faint);font-family:'IBM Plex Mono',monospace;}
+  .log-undo-btn{background:var(--panel-2);border:1px solid var(--line);color:var(--text-dim);padding:5px 11px;border-radius:4px;font-size:10.5px;letter-spacing:0.03em;text-transform:uppercase;cursor:pointer;flex-shrink:0;}
+  .log-undo-btn:hover{color:var(--rust);border-color:var(--rust);}
+  .log-undone{font-size:11px;color:var(--text-faint);font-style:italic;flex-shrink:0;}
+  .log-empty{font-size:12.5px;color:var(--text-faint);padding:8px 0;}
+
+  /* ---------- Duplicate warning ---------- */
+  .dup-warning{background:var(--rust-pale);border:1px solid var(--rust);border-radius:5px;padding:10px 12px;font-size:12px;color:var(--rust);margin-top:10px;display:flex;flex-direction:column;gap:8px;}
+  .dup-warning .dup-actions{display:flex;gap:8px;}
+
+  /* ---------- Mobile ---------- */
+  .menu-toggle{display:none;}
+  @media (max-width:1150px){
+    .app{grid-template-columns:200px 1fr;}
+    .tape-col{display:none;}
+  }
+  @media (max-width:800px){
+    .ocr-layout, .sim-layout{grid-template-columns:1fr;}
+  }
+  @media (max-width:720px){
+    .app{grid-template-columns:1fr;}
+    .sidebar{
+      position:fixed; top:0; left:0; bottom:0; width:230px; z-index:40;
+      transform:translateX(-100%); transition:transform .2s ease; box-shadow:0 0 24px rgba(34,38,26,0.18);
+    }
+    .sidebar.open{transform:translateX(0);}
+    .menu-toggle{
+      display:flex; align-items:center; gap:8px; position:sticky; top:0; z-index:30;
+      background:var(--bg); padding:14px 16px 6px; margin:-28px -32px 14px; border-bottom:1px solid var(--line-soft);
+    }
+    .menu-toggle button{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:8px 11px;font-size:15px;cursor:pointer;color:var(--ink);}
+    .main{padding:16px 16px 60px;}
+    .kpi-row{grid-template-columns:1fr 1fr;}
+    .grid-2, .collect-grid{grid-template-columns:1fr;}
+    .page-title{font-size:22px;}
+    .sidebar-backdrop{display:none;position:fixed;inset:0;background:rgba(34,38,26,0.35);z-index:35;}
+    .sidebar-backdrop.show{display:block;}
+  }
+  @media (min-width:721px){
+    .sidebar-backdrop{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">Fin<span>Twin</span></div>
+      <div class="brand-tag">AUTONOMOUS DIGITAL CFO</div>
+      <div class="theme-toggle" id="themeToggle">
+        <span class="theme-toggle-label" id="themeToggleLabel">Light</span>
+        <div class="theme-toggle-switch"><div class="theme-toggle-knob" id="themeToggleKnob">☀</div></div>
+      </div>
+    </div>
+    <div class="nav">
+      <div class="nav-item active" data-view="overview"><span class="dot"></span>Overview</div>
+      <div class="nav-item" data-view="ledger"><span class="dot"></span>Digital Ledger</div>
+      <div class="nav-item" data-view="inbox"><span class="dot"></span>Invoice Inbox</div>
+      <div class="nav-item" data-view="collections"><span class="dot"></span>Collections</div>
+      <div class="nav-item" data-view="sim"><span class="dot"></span>What-If Simulator</div>
+      <div class="nav-item" data-view="chat"><span class="dot"></span>Ask the CFO</div>
+      <div class="nav-item" data-view="log"><span class="dot"></span>Activity Log</div>
+    </div>
+    <div class="agents-block">
+      <div class="agents-title">Finance Agent Team</div>
+      <div class="agent-row"><span class="agent-pulse"></span>Accountant Agent</div>
+      <div class="agent-row"><span class="agent-pulse" style="animation-delay:.2s"></span>Auditor Agent</div>
+      <div class="agent-row"><span class="agent-pulse" style="animation-delay:.4s"></span>Tax Agent</div>
+      <div class="agent-row"><span class="agent-pulse" style="animation-delay:.6s"></span>Collection Agent</div>
+      <div class="agent-row"><span class="agent-pulse" style="animation-delay:.8s"></span>Document (OCR) Agent</div>
+      <div class="agent-row"><span class="agent-pulse" style="animation-delay:1.0s"></span>Scenario Agent</div>
+      <div class="agent-row"><span class="agent-pulse" style="animation-delay:1.2s"></span>CFO Agent</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <div class="menu-toggle">
+      <button id="menuToggleBtn">☰</button>
+      <div class="brand-mark" style="font-size:16px;">Fin<span style="color:var(--gold);">Twin</span></div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div class="view active" id="view-overview">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Business Overview</h1>
+          <div class="page-sub">Meera Textiles &amp; Trading Co. · Retail / Wholesale</div>
+        </div>
+        <div class="as-of" id="asof"></div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-label">Cash Position</div>
+          <div class="kpi-value good">₹8,42,300</div>
+          <div class="kpi-delta up">▲ 6.2% vs last month</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Total Receivables</div>
+          <div class="kpi-value">₹3,18,900</div>
+          <div class="kpi-delta">Across 12 customers</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Overdue Amount</div>
+          <div class="kpi-value warn">₹1,04,500</div>
+          <div class="kpi-delta down">▲ 18% vs last month</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Cash Runway</div>
+          <div class="kpi-value">47 days</div>
+          <div class="kpi-delta down">▼ 5 days vs forecast</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">Cash Flow — Actual &amp; 60-Day Forecast</h3>
+          <div class="card-sub">Predicted by the Cash Flow Agent from invoice cycles, dues, and recurring expenses</div>
+          <div class="chart-wrap"><canvas id="cashChart"></canvas></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Risk &amp; Opportunity Alerts</h3>
+          <div class="card-sub">Generated automatically by the agent team</div>
+          <div class="alert-list">
+            <div class="alert risk"><div>🔴 <b>3 customers</b> are overdue by more than 30 days, totalling <b>₹67,200</b>.</div></div>
+            <div class="alert"><div>🟡 Packaging costs are up <b>22%</b> month-over-month — margin on the Textile line is tightening.</div></div>
+            <div class="alert good"><div>🟢 If <b>Sharma Traders</b> pays on time, cash runway extends to <b>58 days</b>.</div></div>
+            <div class="alert"><div>🟡 GST filing window closes in <b>9 days</b> — Tax Agent has draft return ready for review.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Profit Trend — Last 6 Months</h3>
+        <div class="card-sub">Revenue vs. expenses, reconciled by the Accountant Agent</div>
+        <div class="chart-wrap" style="height:200px;"><canvas id="profitChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- LEDGER -->
+    <div class="view" id="view-ledger">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Digital Ledger</h1>
+          <div class="page-sub">Customer dues, credit records &amp; reconciliation status</div>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input class="search" id="ledgerSearch" placeholder="Search customer name or sector…">
+        <div class="filter-chip active" data-f="all">All</div>
+        <div class="filter-chip" data-f="current">Current</div>
+        <div class="filter-chip" data-f="overdue">Overdue</div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Customer</th><th>Sector</th><th>Amount Due</th><th>Last Invoice</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </div>
+
+    <!-- INVOICE INBOX (OCR) -->
+    <div class="view" id="view-inbox">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Invoice Inbox</h1>
+          <div class="page-sub">Upload a photo of an invoice — the Document Agent reads it and stages it for your ledger</div>
+        </div>
+      </div>
+      <div class="ocr-layout">
+        <div class="card">
+          <h3 class="card-title">Upload Invoice</h3>
+          <div class="card-sub">JPG, PNG, or PDF — a clear photo of a paper bill, a printed invoice, a screenshot, or an emailed PDF</div>
+          <label class="dropzone" id="dropzone">
+            <input type="file" id="invoiceFile" accept="image/*,application/pdf" hidden>
+            <div class="dz-icon">🧾</div>
+            <div class="dz-text">Drop an invoice image or PDF here, or <span class="dz-link">browse a file</span></div>
+          </label>
+          <div class="ocr-status" id="ocrStatus"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Extraction Preview</h3>
+          <div class="card-sub">Review the fields the Document Agent found, then add to the ledger</div>
+          <div id="ocrPreview"><div class="ocr-preview-empty">No invoice uploaded yet.</div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px;">
+        <h3 class="card-title">Recently Ingested</h3>
+        <div class="card-sub">Invoices the Document Agent has already processed this session</div>
+        <div class="ingest-list" id="ingestList"><div class="ingest-empty">Nothing ingested yet — upload an invoice above to get started.</div></div>
+      </div>
+    </div>
+
+    <!-- COLLECTIONS -->
+    <div class="view" id="view-collections">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Collections</h1>
+          <div class="page-sub">Collection Agent drafts reminders for overdue accounts</div>
+        </div>
+      </div>
+      <div class="collect-grid" id="collectGrid"></div>
+    </div>
+
+    <!-- WHAT-IF SIMULATOR -->
+    <div class="view" id="view-sim">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">What-If Simulator</h1>
+          <div class="page-sub">Model a decision before you make it — pull the levers and watch the 3-month forecast respond</div>
+        </div>
+      </div>
+      <div class="sim-layout">
+        <div class="card sim-controls">
+          <h3 class="card-title">Scenario Levers</h3>
+          <div class="card-sub">Baseline: ₹8,42,300 cash today, ₹1,04,500 overdue</div>
+
+          <div class="lever">
+            <div class="lever-label">Overdue collections this month <span id="simCollectVal">50%</span></div>
+            <input type="range" id="simCollect" min="0" max="100" value="50">
+            <div class="lever-hint">Share of the ₹1,04,500 overdue that actually gets paid in 30 days</div>
+          </div>
+
+          <div class="lever">
+            <div class="lever-label">Adjust monthly expenses <span id="simExpenseVal">0%</span></div>
+            <input type="range" id="simExpense" min="-30" max="30" value="0">
+            <div class="lever-hint">Negative = cut costs (e.g. renegotiate packaging), positive = costs rise</div>
+          </div>
+
+          <div class="lever">
+            <div class="lever-label">One-time cash injection</div>
+            <input type="number" id="simInjection" placeholder="₹ e.g. loan or investment" value="0">
+            <div class="lever-hint">Loan, investor cheque, or owner's capital added this month</div>
+          </div>
+
+          <div class="lever">
+            <div class="lever-label">One-time large expense</div>
+            <input type="number" id="simExpenseOnce" placeholder="₹ e.g. new equipment" value="0">
+            <div class="lever-hint">A big purchase or emergency cost hitting this month</div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <button class="btn-sm primary" id="simRun">Run Scenario</button>
+            <button class="btn-sm" id="simAsk">Ask CFO to Interpret</button>
+          </div>
+        </div>
+
+        <div class="card sim-result">
+          <h3 class="card-title">Projected Cash Position — Baseline vs Scenario</h3>
+          <div class="card-sub">Next 3 months, recalculated live by the Scenario Agent</div>
+          <div class="chart-wrap"><canvas id="simChart"></canvas></div>
+          <div class="sim-summary" id="simSummary"></div>
+        </div>
+      </div>
+
+      <div class="card" id="simInterpretCard" style="margin-top:16px; display:none;">
+        <h3 class="card-title">CFO Agent Interpretation <span class="tag-sim" style="margin-left:6px;">Scenario</span></h3>
+        <div id="simInterpretText" class="draft-box"></div>
+      </div>
+    </div>
+
+    <!-- CHAT -->
+    <div class="view" id="view-chat">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Ask the CFO</h1>
+          <div class="page-sub">Natural-language Q&amp;A grounded in your live ledger, cash flow and expense data</div>
+        </div>
+      </div>
+      <div class="chat-shell">
+        <div class="chat-log" id="chatLog">
+          <div class="msg bot">Hi, I'm your CFO Agent. I can see your ledger, cash position, and expense trends. Ask me anything — try one of the suggestions below.</div>
+        </div>
+        <div class="chips">
+          <div class="chip" data-q="Which customers are overdue and how much should I chase first?">Who should I chase first?</div>
+          <div class="chip" data-q="What does my cash flow look like for the next two months?">Cash flow outlook?</div>
+          <div class="chip" data-q="Where can I cut costs without hurting the business?">Where can I cut costs?</div>
+          <div class="chip" data-q="Summarize my financial health in three sentences.">Summarize financial health</div>
+        </div>
+        <div class="chat-input-row">
+          <input class="chat-input" id="chatInput" placeholder="Ask about cash flow, dues, expenses, forecasts…">
+          <button class="chat-send" id="chatSend">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY LOG -->
+    <div class="view" id="view-log">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Activity Log</h1>
+          <div class="page-sub">Every ledger-affecting action taken by you or an agent — undo any of them</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Full History</h3>
+        <div class="card-sub">Most recent first. Not all actions are reversible (e.g. sent messages can't be unsent, but the record can be cleared).</div>
+        <div class="log-list" id="logList"><div class="log-empty">No actions yet this session.</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LEDGER TAPE -->
+  <div class="tape-col">
+    <div class="tape-header">
+      <div class="tape-header-title">Agent Activity Tape</div>
+      <div class="tape-header-sub">Live log — seven agents working in parallel</div>
+    </div>
+    <div class="tape-body" id="tapeBody"></div>
+  </div>
+
+</div>
+
+<div class="undo-toast" id="undoToast">
+  <span id="undoToastMsg"></span>
+  <button id="undoToastBtn">Undo</button>
+</div>
+
+<script>
+/* ---------------- Sample Data ---------------- */
+const customers = [
+  {name:"Sharma Traders", sector:"Retail", due:24500, invoiceDate:"2026-06-02", days:29, status:"overdue"},
+  {name:"Kavya Boutique", sector:"Retail", due:8200, invoiceDate:"2026-06-18", days:13, status:"overdue"},
+  {name:"Om Sai Hardware", sector:"SME", due:0, invoiceDate:"2026-06-25", days:0, status:"current"},
+  {name:"Priya Fashion House", sector:"Retail", due:31200, invoiceDate:"2026-05-20", days:42, status:"overdue"},
+  {name:"Greenfield Hospitality", sector:"Hospitality", due:0, invoiceDate:"2026-06-27", days:0, status:"current"},
+  {name:"Nova Real Estate Co.", sector:"Real Estate", due:18900, invoiceDate:"2026-06-10", days:21, status:"overdue"},
+  {name:"Bright Minds Academy", sector:"Education", due:0, invoiceDate:"2026-06-29", days:0, status:"current"},
+  {name:"Ramesh & Sons", sector:"SME", due:11700, invoiceDate:"2026-06-15", days:16, status:"overdue"},
+  {name:"Aster Lending Partners", sector:"Finance", due:0, invoiceDate:"2026-06-28", days:0, status:"current"},
+  {name:"Sunrise Textiles", sector:"Retail", due:6500, invoiceDate:"2026-06-20", days:11, status:"overdue"},
+  {name:"Vantage Interiors", sector:"SME", due:0, invoiceDate:"2026-06-26", days:0, status:"current"},
+  {name:"Deccan Wholesale Mart", sector:"Retail", due:3900, invoiceDate:"2026-06-22", days:9, status:"overdue"},
+];
+
+const months = ["Jan","Feb","Mar","Apr","May","Jun"];
+const revenue  = [612000, 588000, 645000, 671000, 658000, 690000];
+const expenses = [498000, 512000, 520000, 545000, 561000, 572000];
+const cashActual   = [560000, 601000, 640000, 705000, 780000, 842300];
+const cashForecast = [null,null,null,null,null,842300, 795000, 861000, 823000];
+const futureMonths = ["Jul","Aug","Sep"];
+const CURRENT_CASH = 842300;
+const BASE_MONTHLY_EXPENSE = 572000;
+
+/* ---------------- Nav ---------------- */
+document.querySelectorAll(".nav-item").forEach(item=>{
+  item.addEventListener("click", ()=>{
+    document.querySelectorAll(".nav-item").forEach(i=>i.classList.remove("active"));
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+    item.classList.add("active");
+    document.getElementById("view-"+item.dataset.view).classList.add("active");
+    closeSidebar();
+  });
+});
+
+/* ---------------- Mobile sidebar ---------------- */
+const sidebarEl = document.querySelector(".sidebar");
+const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+function openSidebar(){ sidebarEl.classList.add("open"); sidebarBackdrop.classList.add("show"); }
+function closeSidebar(){ sidebarEl.classList.remove("open"); sidebarBackdrop.classList.remove("show"); }
+document.getElementById("menuToggleBtn").addEventListener("click", openSidebar);
+sidebarBackdrop.addEventListener("click", closeSidebar);
+
+/* ---------------- Dark mode toggle ---------------- */
+const themeToggle = document.getElementById("themeToggle");
+const themeToggleLabel = document.getElementById("themeToggleLabel");
+const themeToggleKnob = document.getElementById("themeToggleKnob");
+
+function setDarkMode(on){
+  document.body.classList.toggle("dark-mode", on);
+  themeToggleLabel.textContent = on ? "Dark" : "Light";
+  themeToggleKnob.textContent = on ? "☾" : "☀";
+  // Chart.js paints onto canvas with hardcoded colors, so charts need a manual re-render on theme change.
+  if(typeof renderCashChart === "function") renderCashChart();
+  if(typeof renderProfitChart === "function") renderProfitChart();
+  if(typeof renderSimChart === "function" && typeof simChart !== "undefined" && simChart) renderSimChart();
+}
+themeToggle.addEventListener("click", ()=> setDarkMode(!document.body.classList.contains("dark-mode")));
+
+document.getElementById("asof").textContent = "AS OF " + new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase();
+
+/* ---------------- Charts ---------------- */
+Chart.defaults.font.family = "'IBM Plex Mono', monospace";
+Chart.defaults.font.size = 10.5;
+
+function isDarkMode(){ return document.body.classList.contains("dark-mode"); }
+
+function chartPalette(){
+  const dark = isDarkMode();
+  return {
+    grid: dark ? 'rgba(230,228,210,0.09)' : 'rgba(34,38,26,0.08)',
+    axisText: dark ? '#A6A38D' : '#6B6E58',
+    olive: dark ? '#9AB05C' : '#6E7C3E',
+    oliveFill: dark ? 'rgba(154,176,92,0.16)' : 'rgba(110,124,62,0.14)',
+    amber: dark ? '#D9AE55' : '#B4935E',
+    rust: dark ? '#E07B4C' : '#C1602E'
+  };
+}
+
+let cashChartInstance = null;
+let profitChartInstance = null;
+
+function renderCashChart(){
+  const p = chartPalette();
+  if(cashChartInstance) cashChartInstance.destroy();
+  cashChartInstance = new Chart(document.getElementById("cashChart"), {
+    type:'line',
+    data:{
+      labels:[...months, ...futureMonths],
+      datasets:[
+        {label:'Actual', data:cashActual, borderColor:p.olive, backgroundColor:p.oliveFill, fill:true, tension:0.35, pointRadius:3},
+        {label:'Forecast', data:cashForecast, borderColor:p.amber, borderDash:[5,4], backgroundColor:'transparent', tension:0.35, pointRadius:3}
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{labels:{boxWidth:10, font:{size:10.5}, color:p.axisText}}},
+      scales:{
+        y:{grid:{color:p.grid}, ticks:{color:p.axisText, callback:v=>'₹'+(v/1000)+'k'}},
+        x:{grid:{display:false}, ticks:{color:p.axisText}}
+      }
+    }
+  });
+}
+
+function renderProfitChart(){
+  const p = chartPalette();
+  if(profitChartInstance) profitChartInstance.destroy();
+  profitChartInstance = new Chart(document.getElementById("profitChart"), {
+    type:'bar',
+    data:{
+      labels:months,
+      datasets:[
+        {label:'Revenue', data:revenue, backgroundColor:p.olive, borderRadius:4},
+        {label:'Expenses', data:expenses, backgroundColor:p.rust, borderRadius:4}
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{labels:{boxWidth:10, font:{size:10.5}, color:p.axisText}}},
+      scales:{
+        y:{grid:{color:p.grid}, ticks:{color:p.axisText, callback:v=>'₹'+(v/1000)+'k'}},
+        x:{grid:{display:false}, ticks:{color:p.axisText}}
+      }
+    }
+  });
+}
+
+renderCashChart();
+renderProfitChart();
+
+/* ---------------- Ledger table ---------------- */
+const ledgerBody = document.getElementById("ledgerBody");
+let ledgerFilter = "all";
+
+function fmtINR(n){ return '₹' + Math.round(n).toLocaleString('en-IN'); }
+
+function overdueTotal(){
+  return customers.filter(c=>c.status==="overdue").reduce((s,c)=>s+c.due,0);
+}
+
+/* ---------------- Activity Log & Undo ---------------- */
+const activityLog = [];
+let logIdCounter = 0;
+
+function logActivity(message, undoFn){
+  const entry = {id: ++logIdCounter, time: timeNow(), message, undoFn, undone:false};
+  activityLog.unshift(entry);
+  renderActivityLog();
+  if(undoFn) showUndoToast(message, entry.id);
+  return entry;
+}
+
+function undoEntry(id){
+  const entry = activityLog.find(e=>e.id===id);
+  if(!entry || entry.undone || !entry.undoFn) return;
+  entry.undoFn();
+  entry.undone = true;
+  renderActivityLog();
+  hideUndoToast();
+}
+
+function renderActivityLog(){
+  const list = document.getElementById("logList");
+  if(!list) return;
+  if(activityLog.length===0){
+    list.innerHTML = '<div class="log-empty">No actions yet this session.</div>';
+    return;
+  }
+  list.innerHTML = activityLog.map(e=>`
+    <div class="log-row">
+      <div class="log-main"><div class="log-msg">${e.message}</div><div class="log-meta">${e.time}</div></div>
+      ${e.undone ? '<span class="log-undone">Undone</span>' : (e.undoFn ? `<button class="log-undo-btn" onclick="undoEntry(${e.id})">Undo</button>` : '')}
+    </div>
+  `).join("");
+}
+
+let undoToastTimer = null;
+function showUndoToast(message, entryId){
+  const toast = document.getElementById("undoToast");
+  document.getElementById("undoToastMsg").textContent = message;
+  const btn = document.getElementById("undoToastBtn");
+  btn.onclick = ()=> undoEntry(entryId);
+  toast.classList.add("show");
+  clearTimeout(undoToastTimer);
+  undoToastTimer = setTimeout(hideUndoToast, 6000);
+}
+function hideUndoToast(){
+  document.getElementById("undoToast").classList.remove("show");
+}
+
+function renderLedger(){
+  const q = document.getElementById("ledgerSearch").value.toLowerCase();
+  ledgerBody.innerHTML = "";
+  customers
+    .filter(c => (ledgerFilter==="all" || c.status===ledgerFilter))
+    .filter(c => c.name.toLowerCase().includes(q) || c.sector.toLowerCase().includes(q))
+    .forEach(c=>{
+      const badgeClass = c.status==="current" ? "current" : (c.days>30 ? "critical" : "overdue");
+      const badgeLabel = c.status==="current" ? "Current" : (c.days>30 ? "Critical" : "Overdue");
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><div class="cust-name">${c.name}${c.fromOcr ? ' <span class="tag-ocr">OCR</span>' : ''}</div></td>
+        <td><span class="cust-sector">${c.sector}</span></td>
+        <td class="due-amt">${c.due>0 ? fmtINR(c.due) : '—'}</td>
+        <td class="due-amt">${c.invoiceDate}</td>
+        <td><span class="badge ${badgeClass}">${badgeLabel}</span></td>
+        <td>${c.due>0 ? `<button class="mini-btn" onclick="markPaid('${c.name}')">Mark Paid</button>` : `<span class="mini-btn paid">✓ Settled</span>`}</td>
+      `;
+      ledgerBody.appendChild(tr);
+    });
+}
+document.getElementById("ledgerSearch").addEventListener("input", renderLedger);
+document.querySelectorAll(".filter-chip").forEach(chip=>{
+  chip.addEventListener("click", ()=>{
+    document.querySelectorAll(".filter-chip").forEach(c=>c.classList.remove("active"));
+    chip.classList.add("active");
+    ledgerFilter = chip.dataset.f;
+    renderLedger();
+  });
+});
+function markPaid(name){
+  const c = customers.find(x=>x.name===name);
+  if(c){
+    const prevDue = c.due, prevStatus = c.status, prevDays = c.days;
+    c.due = 0; c.status="current"; c.days=0; renderLedger(); renderCollections();
+    pushTape("collect", `Collection Agent: ${name} marked as paid in full. Ledger reconciled.`);
+    logActivity(`Marked ${name} as paid (${fmtINR(prevDue)})`, ()=>{
+      c.due = prevDue; c.status = prevStatus; c.days = prevDays;
+      renderLedger(); renderCollections();
+      pushTape("collect", `Collection Agent: reverted — ${name} restored to outstanding.`);
+    });
+  }
+}
+renderLedger();
+
+/* ---------------- Collections ---------------- */
+const collectGrid = document.getElementById("collectGrid");
+function renderCollections(){
+  collectGrid.innerHTML = "";
+  customers.filter(c=>c.status==="overdue").forEach(c=>{
+    const div = document.createElement("div");
+    div.className = "collect-card";
+    div.innerHTML = `
+      <div class="collect-top">
+        <div>
+          <div class="collect-name">${c.name}</div>
+          <div class="collect-meta">${c.sector} · ${c.days} days overdue</div>
+        </div>
+        <div class="collect-amt">${fmtINR(c.due)}</div>
+      </div>
+      <div class="draft-box" id="draft-${c.name.replace(/\s/g,'')}">Click "Draft with AI" to have the Collection Agent write a reminder.</div>
+      <div class="draft-actions">
+        <button class="btn-sm" onclick="draftReminder('${c.name}', ${c.due}, ${c.days})">Draft with AI</button>
+        <button class="btn-sm primary" onclick="sendReminder('${c.name}')">Send Reminder</button>
+        <span class="sent-tag" id="sent-${c.name.replace(/\s/g,'')}"></span>
+      </div>
+    `;
+    collectGrid.appendChild(div);
+  });
+}
+renderCollections();
+
+async function draftReminder(name, due, days){
+  const box = document.getElementById(`draft-${name.replace(/\s/g,'')}`);
+  box.textContent = "Collection Agent is drafting…";
+  try{
+    const res = await fetch("/api/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        messages: [{
+          role:"user",
+          content: `You are the Collection Agent for a small business's finance system. Write a short, polite but firm payment reminder message (WhatsApp style, under 60 words) to a customer named "${name}" who owes ₹${due.toLocaleString('en-IN')} and is ${days} days overdue. No subject line, no placeholders, just the message text ready to send.`
+        }]
+      })
+    });
+    if(!res.ok) throw new Error("api_error");
+    const data = await res.json();
+    const text = data.content.map(b=>b.text||"").join("").trim();
+    box.textContent = text || "Could not generate a draft right now.";
+    pushTape("collect", `Collection Agent: drafted reminder for ${name} (${days}d overdue).`);
+  }catch(e){
+    box.textContent = `Hi ${name.split(' ')[0]}, this is a reminder that ${fmtINR(due)} is now ${days} days overdue on your account. Please arrange payment at the earliest, or let us know if you'd like to discuss. Thank you.\n\n(Live draft unavailable — this is a fallback template.)`;
+  }
+}
+function sendReminder(name){
+  const tag = document.getElementById(`sent-${name.replace(/\s/g,'')}`);
+  tag.textContent = "✓ Sent via WhatsApp";
+  pushTape("collect", `Collection Agent: reminder sent to ${name} via WhatsApp.`);
+  logActivity(`Sent payment reminder to ${name} via WhatsApp`, null);
+}
+
+/* ---------------- Invoice Inbox (OCR ingestion) ---------------- */
+const dropzone = document.getElementById("dropzone");
+const invoiceFile = document.getElementById("invoiceFile");
+const ocrStatus = document.getElementById("ocrStatus");
+const ocrPreview = document.getElementById("ocrPreview");
+const ingestList = document.getElementById("ingestList");
+const ingestedInvoices = [];
+let currentExtraction = null;
+
+dropzone.addEventListener("dragover", e=>{ e.preventDefault(); dropzone.classList.add("drag"); });
+dropzone.addEventListener("dragleave", ()=> dropzone.classList.remove("drag"));
+dropzone.addEventListener("drop", e=>{
+  e.preventDefault(); dropzone.classList.remove("drag");
+  if(e.dataTransfer.files && e.dataTransfer.files[0]) handleInvoiceFile(e.dataTransfer.files[0]);
+});
+invoiceFile.addEventListener("change", e=>{
+  if(e.target.files && e.target.files[0]) handleInvoiceFile(e.target.files[0]);
+});
+
+if(window['pdfjsLib']){
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
+function fileToBase64(file){
+  return new Promise((resolve,reject)=>{
+    const r = new FileReader();
+    r.onload = ()=> resolve(r.result.split(",")[1]);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+// Renders the first page of a PDF to a PNG data URL so it can be sent as an image to the vision model.
+async function pdfFirstPageToPngBase64(file){
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({data: buf}).promise;
+  const page = await pdf.getPage(1);
+  const viewport = page.getViewport({scale: 2});
+  const canvas = document.createElement("canvas");
+  canvas.width = viewport.width;
+  canvas.height = viewport.height;
+  await page.render({canvasContext: canvas.getContext("2d"), viewport}).promise;
+  return canvas.toDataURL("image/png").split(",")[1];
+}
+
+async function handleInvoiceFile(file){
+  const isImage = file.type.startsWith("image/");
+  const isPdf = file.type === "application/pdf";
+  if(!isImage && !isPdf){
+    ocrStatus.textContent = "Please upload a JPG, PNG, or PDF invoice.";
+    return;
+  }
+  ocrStatus.textContent = isPdf ? "Document Agent is rendering the PDF…" : "Document Agent is reading the invoice…";
+  ocrPreview.innerHTML = '<div class="ocr-preview-empty">Extracting fields…</div>';
+  pushTape("ocr", `Document Agent: scanning uploaded invoice "${file.name}".`);
+  try{
+    let base64, mediaType;
+    if(isPdf){
+      base64 = await pdfFirstPageToPngBase64(file);
+      mediaType = "image/png";
+    }else{
+      base64 = await fileToBase64(file);
+      mediaType = file.type;
+    }
+    ocrStatus.textContent = "Document Agent is extracting fields…";
+    const res = await fetch("/api/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 500,
+        messages: [{
+          role:"user",
+          content: [
+            { type:"image", source:{ type:"base64", media_type:mediaType, data:base64 } },
+            { type:"text", text:"You are the Document Agent inside a small business finance system. Read this invoice or bill image and extract its fields. Respond with ONLY a raw JSON object, no markdown fences, no commentary, in exactly this shape: {\"vendor\":\"string\",\"invoice_number\":\"string or empty\",\"amount\":number (numeric value only, no currency symbol or commas),\"due_date\":\"YYYY-MM-DD or empty if not visible\",\"sector\":\"one short word guess like Retail, SME, Hospitality, Logistics, etc.\"}. If a field is not visible on the invoice, make a reasonable best guess or use an empty string for text fields and 0 for amount." }
+          ]
+        }]
+      })
+    });
+    if(!res.ok) throw new Error("api_error");
+    const data = await res.json();
+    const raw = data.content.map(b=>b.text||"").join("").trim();
+    const clean = raw.replace(/```json|```/g,"").trim();
+    const parsed = JSON.parse(clean);
+    currentExtraction = parsed;
+    renderOcrPreview(parsed);
+    ocrStatus.textContent = "✓ Extraction complete — review the fields on the right before adding.";
+    pushTape("ocr", `Document Agent: extracted invoice from ${parsed.vendor || "unknown vendor"} — ₹${(parsed.amount||0).toLocaleString('en-IN')}.`);
+  }catch(e){
+    ocrStatus.textContent = "The Document Agent couldn't read this file automatically — you can still enter the details by hand below.";
+    renderOcrPreview({vendor:"", invoice_number:"", amount:0, due_date:"", sector:"SME"});
+  }
+}
+
+function findDuplicateInvoice(vendor, amount, invNum){
+  return ingestedInvoices.find(inv =>
+    inv.vendor.toLowerCase() === vendor.toLowerCase() &&
+    (Math.abs(inv.amount - amount) < 1 || (invNum && inv.invoiceNumber && inv.invoiceNumber === invNum))
+  );
+}
+
+function renderOcrPreview(p){
+  ocrPreview.innerHTML = `
+    <div class="ocr-field-row"><label>Vendor</label><input id="ocrVendor" value="${p.vendor||''}"></div>
+    <div class="ocr-field-row"><label>Invoice #</label><input id="ocrInvNum" value="${p.invoice_number||''}"></div>
+    <div class="ocr-field-row"><label>Amount (₹)</label><input id="ocrAmount" type="number" value="${p.amount||0}"></div>
+    <div class="ocr-field-row"><label>Due Date</label><input id="ocrDueDate" value="${p.due_date||''}"></div>
+    <div class="ocr-field-row"><label>Sector</label><input id="ocrSector" value="${p.sector||'SME'}"></div>
+    <div class="ocr-actions">
+      <button class="btn-sm primary" onclick="addOcrToLedger()">Add to Ledger</button>
+      <button class="btn-sm" onclick="discardOcr()">Discard</button>
+    </div>
+    <div id="dupWarningSlot"></div>
+  `;
+}
+
+function discardOcr(){
+  currentExtraction = null;
+  ocrPreview.innerHTML = '<div class="ocr-preview-empty">No invoice uploaded yet.</div>';
+  ocrStatus.textContent = "";
+}
+
+function addOcrToLedger(force){
+  const vendor = document.getElementById("ocrVendor").value.trim() || "Unnamed Vendor";
+  const invNum = document.getElementById("ocrInvNum").value.trim();
+  const amount = parseFloat(document.getElementById("ocrAmount").value) || 0;
+  const dueDate = document.getElementById("ocrDueDate").value.trim() || new Date().toISOString().slice(0,10);
+  const sector = document.getElementById("ocrSector").value.trim() || "SME";
+
+  if(!force){
+    const dup = findDuplicateInvoice(vendor, amount, invNum);
+    if(dup){
+      const slot = document.getElementById("dupWarningSlot");
+      if(slot){
+        slot.innerHTML = `
+          <div class="dup-warning">
+            ⚠️ This looks like a duplicate of an invoice from <b>${dup.vendor}</b> (${fmtINR(dup.amount)}) already ingested at ${dup.time}.
+            <div class="dup-actions">
+              <button class="btn-sm primary" onclick="addOcrToLedger(true)">Add Anyway</button>
+              <button class="btn-sm" onclick="discardOcr()">Cancel</button>
+            </div>
+          </div>`;
+      }
+      return;
+    }
+  }
+
+  let existing = customers.find(c=>c.name.toLowerCase()===vendor.toLowerCase());
+  const wasNew = !existing;
+  let prevSnapshot = existing ? {...existing} : null;
+  if(existing){
+    existing.due += amount;
+    existing.status = "overdue";
+    existing.invoiceDate = dueDate;
+    existing.days = existing.days || 5;
+    existing.fromOcr = true;
+  }else{
+    existing = {name:vendor, sector:sector, due:amount, invoiceDate:dueDate, days:5, status: amount>0 ? "overdue" : "current", fromOcr:true};
+    customers.push(existing);
+  }
+  const ingestRecord = {vendor, amount, dueDate, invoiceNumber:invNum, time:timeNow()};
+  ingestedInvoices.unshift(ingestRecord);
+  renderIngestList();
+  renderLedger();
+  renderCollections();
+  pushTape("ocr", `Document Agent: added invoice from ${vendor} (₹${amount.toLocaleString('en-IN')}) to the ledger.`);
+  discardOcr();
+  ocrStatus.textContent = `✓ Added ${vendor}'s invoice to the ledger.`;
+
+  logActivity(`Added invoice from ${vendor} (${fmtINR(amount)}) via Invoice Inbox`, ()=>{
+    const idx = ingestedInvoices.indexOf(ingestRecord);
+    if(idx>-1) ingestedInvoices.splice(idx,1);
+    if(wasNew){
+      const ci = customers.indexOf(existing);
+      if(ci>-1) customers.splice(ci,1);
+    }else{
+      Object.assign(existing, prevSnapshot);
+    }
+    renderIngestList(); renderLedger(); renderCollections();
+    pushTape("ocr", `Document Agent: reverted invoice addition for ${vendor}.`);
+  });
+}
+
+function renderIngestList(){
+  if(ingestedInvoices.length===0){
+    ingestList.innerHTML = '<div class="ingest-empty">Nothing ingested yet — upload an invoice above to get started.</div>';
+    return;
+  }
+  ingestList.innerHTML = ingestedInvoices.map(inv=>`
+    <div class="ingest-row">
+      <div><div class="ingest-name">${inv.vendor}</div><div class="ingest-meta">Due ${inv.dueDate} · ingested ${inv.time}</div></div>
+      <div class="due-amt">${fmtINR(inv.amount)}</div>
+    </div>
+  `).join("");
+}
+
+/* ---------------- What-If Simulator ---------------- */
+const simCollect = document.getElementById("simCollect");
+const simExpense = document.getElementById("simExpense");
+const simInjection = document.getElementById("simInjection");
+const simExpenseOnce = document.getElementById("simExpenseOnce");
+const simCollectVal = document.getElementById("simCollectVal");
+const simExpenseVal = document.getElementById("simExpenseVal");
+const simSummary = document.getElementById("simSummary");
+let simChart = null;
+
+simCollect.addEventListener("input", ()=>{ simCollectVal.textContent = simCollect.value + "%"; });
+simExpense.addEventListener("input", ()=>{ simExpenseVal.textContent = (simExpense.value>0?"+":"") + simExpense.value + "%"; });
+
+function computeScenario(){
+  const collectPct = (+simCollect.value)/100;
+  const expensePct = (+simExpense.value)/100;
+  const injection = (+simInjection.value) || 0;
+  const oneTimeExpense = (+simExpenseOnce.value) || 0;
+
+  const baseline = cashForecast.slice(6); // [Jul, Aug, Sep]
+  const collected = overdueTotal() * collectPct;
+  const monthlyExpenseDelta = -BASE_MONTHLY_EXPENSE * expensePct;
+
+  const scenario = [];
+  let prevBaseline = CURRENT_CASH;
+  let prevScenario = CURRENT_CASH + collected + injection - oneTimeExpense;
+  baseline.forEach((v,i)=>{
+    const baselineDelta = v - prevBaseline;
+    prevBaseline = v;
+    const scenarioVal = prevScenario + baselineDelta + monthlyExpenseDelta;
+    scenario.push(Math.round(scenarioVal));
+    prevScenario = scenarioVal;
+  });
+  return {baseline, scenario, collected, injection, oneTimeExpense, monthlyExpenseDelta};
+}
+
+function renderSimChart(){
+  const {baseline, scenario} = computeScenario();
+  const p = chartPalette();
+  const ctx = document.getElementById("simChart");
+  if(simChart) simChart.destroy();
+  simChart = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels:["Now", ...futureMonths],
+      datasets:[
+        {label:'Baseline', data:[CURRENT_CASH, ...baseline], borderColor:p.amber, borderDash:[5,4], backgroundColor:'transparent', tension:0.3, pointRadius:3},
+        {label:'Scenario', data:[CURRENT_CASH, ...scenario], borderColor:p.olive, backgroundColor:p.oliveFill, fill:true, tension:0.3, pointRadius:3}
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{labels:{boxWidth:10, font:{size:10.5}, color:p.axisText}}},
+      scales:{
+        y:{grid:{color:p.grid}, ticks:{color:p.axisText, callback:v=>'₹'+(v/1000)+'k'}},
+        x:{grid:{display:false}, ticks:{color:p.axisText}}
+      }
+    }
+  });
+
+  const endBaseline = baseline[baseline.length-1];
+  const endScenario = scenario[scenario.length-1];
+  const diff = endScenario - endBaseline;
+  simSummary.innerHTML = `
+    <div class="sim-stat"><div class="sim-stat-label">Sep · Baseline</div><div class="sim-stat-value">${fmtINR(endBaseline)}</div></div>
+    <div class="sim-stat"><div class="sim-stat-label">Sep · Scenario</div><div class="sim-stat-value">${fmtINR(endScenario)}</div></div>
+    <div class="sim-stat"><div class="sim-stat-label">Difference</div><div class="sim-stat-value ${diff>=0?'pos':'neg'}">${diff>=0?'▲':'▼'} ${fmtINR(Math.abs(diff))}</div></div>
+  `;
+  document.getElementById("simInterpretCard").style.display = "none";
+  return {baseline, scenario, endBaseline, endScenario, diff};
+}
+
+document.getElementById("simRun").addEventListener("click", ()=>{
+  const r = renderSimChart();
+  pushTape("sim", `Scenario Agent: recalculated 3-month forecast — Sep projected at ₹${r.endScenario.toLocaleString('en-IN')}.`);
+});
+
+document.getElementById("simAsk").addEventListener("click", async ()=>{
+  const r = renderSimChart();
+  const card = document.getElementById("simInterpretCard");
+  const textEl = document.getElementById("simInterpretText");
+  card.style.display = "block";
+  textEl.textContent = "CFO Agent is thinking through this scenario…";
+  const scenarioDesc = `Collections lever: ${simCollect.value}% of overdue (₹${overdueTotal().toLocaleString('en-IN')}) collected. Expense lever: ${simExpense.value}% change to monthly expenses (baseline ₹${BASE_MONTHLY_EXPENSE.toLocaleString('en-IN')}/mo). One-time cash injection: ₹${(+simInjection.value||0).toLocaleString('en-IN')}. One-time large expense: ₹${(+simExpenseOnce.value||0).toLocaleString('en-IN')}. Result: baseline September cash ₹${r.endBaseline.toLocaleString('en-IN')} vs scenario September cash ₹${r.endScenario.toLocaleString('en-IN')} (difference ₹${r.diff.toLocaleString('en-IN')}).`;
+  try{
+    const res = await fetch("/api/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 500,
+        messages: [{
+          role:"user",
+          content: `You are the CFO Agent inside FinTwin AI, an autonomous digital CFO for a small business. The owner just ran a what-if scenario in the simulator. Explain in plain, practical language (4-6 sentences, no headers) what this scenario means for the business, whether it's a good move, and one concrete next step. Be direct and specific with the numbers given.\n\nSCENARIO: ${scenarioDesc}`
+        }]
+      })
+    });
+    if(!res.ok) throw new Error("api_error");
+    const data = await res.json();
+    const text = data.content.map(b=>b.text||"").join("").trim();
+    textEl.textContent = text || "Could not generate an interpretation right now.";
+    pushTape("sim", `CFO Agent: interpreted scenario result for the owner.`);
+  }catch(e){
+    const dir = r.diff>=0 ? "improves" : "weakens";
+    textEl.textContent = `(Live model unavailable — showing a cached read.) This scenario ${dir} your September cash position by ${fmtINR(Math.abs(r.diff))} versus baseline, ending at ${fmtINR(r.endScenario)}. Review the levers on the left and re-run once the connection is back for a fuller CFO take.`;
+  }
+});
+
+renderSimChart();
+
+/* ---------------- CFO Chat ---------------- */
+const chatLog = document.getElementById("chatLog");
+const chatInput = document.getElementById("chatInput");
+const chatSend = document.getElementById("chatSend");
+
+const ledgerSummary = () => {
+  const overdue = customers.filter(c=>c.status==="overdue");
+  const totalOverdue = overdue.reduce((s,c)=>s+c.due,0);
+  const totalDue = customers.reduce((s,c)=>s+c.due,0);
+  return `
+Business: Meera Textiles & Trading Co. (Retail/Wholesale SME)
+Cash position: ₹8,42,300
+Total receivables: ₹${totalDue.toLocaleString('en-IN')}
+Total overdue: ₹${totalOverdue.toLocaleString('en-IN')} across ${overdue.length} customers
+Overdue customers: ${overdue.map(c=>`${c.name} (₹${c.due}, ${c.days}d overdue)`).join("; ")}
+Revenue last 6 months (Jan-Jun): ${revenue.join(", ")}
+Expenses last 6 months (Jan-Jun): ${expenses.join(", ")}
+Cash flow forecast next 3 months: ${futureMonths.map((m,i)=>`${m}: ₹${cashForecast[6+i].toLocaleString('en-IN')}`).join(", ")}
+Cash runway estimate: 47 days
+Known risk flags: packaging costs up 22% MoM; GST filing due in 9 days.
+`;
+};
+
+function addMsg(text, who){
+  const div = document.createElement("div");
+  div.className = "msg " + who;
+  div.innerHTML = text;
+  chatLog.appendChild(div);
+  chatLog.scrollTop = chatLog.scrollHeight;
+  return div;
+}
+
+async function askCFO(question){
+  addMsg(question, "user");
+  chatInput.value = "";
+  chatSend.disabled = true;
+  const thinking = addMsg('<div class="typing"><span></span><span></span><span></span></div>', "bot");
+  try{
+    const res = await fetch("/api/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        messages: [{
+          role:"user",
+          content: `You are the CFO Agent inside FinTwin AI, an autonomous digital CFO for a small/medium business. Answer the owner's question directly, concisely (3-6 sentences, no headers), and in plain practical language — like a sharp CFO would, not a chatbot. Use the real numbers below when relevant. If suggesting action, be specific.
+
+BUSINESS DATA:
+${ledgerSummary()}
+
+OWNER'S QUESTION: ${question}`
+        }]
+      })
+    });
+    if(!res.ok) throw new Error("api_error");
+    const data = await res.json();
+    const text = data.content.map(b=>b.text||"").join("").trim();
+    thinking.innerHTML = (text || "I couldn't generate a response just now — try again.").replace(/\n/g,"<br>");
+    pushTape("cfo", `CFO Agent: answered — "${question.slice(0,40)}${question.length>40?'…':''}"`);
+  }catch(e){
+    thinking.innerHTML = offlineCfoFallback(question);
+    pushTape("cfo", `CFO Agent: model unreachable — answered from cached ledger data.`);
+  }
+  chatSend.disabled = false;
+}
+
+// Basic offline fallback so the chat still gives a useful, data-grounded answer if the live model can't be reached.
+function offlineCfoFallback(question){
+  const q = question.toLowerCase();
+  const overdue = customers.filter(c=>c.status==="overdue").sort((a,b)=>b.due-a.due);
+  const totalOverdue = overdueTotal();
+  let body;
+  if(q.includes("chase") || q.includes("overdue") || q.includes("collect")){
+    body = overdue.length
+      ? `Your biggest overdue accounts right now are ${overdue.slice(0,3).map(c=>`${c.name} (${fmtINR(c.due)}, ${c.days}d)`).join(", ")}. Total overdue is ${fmtINR(totalOverdue)}. I'd chase the largest and longest-overdue balances first.`
+      : `Good news — no overdue accounts on the ledger right now.`;
+  }else if(q.includes("cash") || q.includes("forecast") || q.includes("runway")){
+    body = `Cash position is ₹8,42,300 today with an estimated runway of 47 days. The 3-month forecast projects roughly ₹7,95,000 in July, rising to ₹8,23,000 by September if collections stay on track.`;
+  }else if(q.includes("cost") || q.includes("expense") || q.includes("cut")){
+    body = `Packaging costs are up 22% month-over-month, which is the fastest-growing expense line — that's the first place to look for savings. Monthly expenses are currently around ₹5,72,000.`;
+  }else{
+    body = `Cash position is ₹8,42,300, total receivables are ₹3,18,900, and ${fmtINR(totalOverdue)} of that is overdue across ${overdue.length} customers. Runway is about 47 days at current burn.`;
+  }
+  return `<i>(Live model unavailable — this answer is from cached ledger data.)</i><br><br>${body}`;
+}
+
+chatSend.addEventListener("click", ()=>{
+  const q = chatInput.value.trim();
+  if(q) askCFO(q);
+});
+chatInput.addEventListener("keydown", e=>{
+  if(e.key==="Enter"){ const q=chatInput.value.trim(); if(q) askCFO(q); }
+});
+document.querySelectorAll(".chip").forEach(chip=>{
+  chip.addEventListener("click", ()=>askCFO(chip.dataset.q));
+});
+
+/* ---------------- Agent Ledger Tape ---------------- */
+const tapeBody = document.getElementById("tapeBody");
+const tapeScript = [
+  {a:"acct", label:"Accountant Agent", m:"Reconciled 14 transactions against bank feed. No discrepancies found."},
+  {a:"audit", label:"Auditor Agent", m:"Flagged duplicate entry on invoice #INV-2291 — resolved automatically."},
+  {a:"tax", label:"Tax Agent", m:"GST liability estimated at ₹18,240 for current cycle. Draft return prepared."},
+  {a:"collect", label:"Collection Agent", m:"3 accounts crossed 20-day overdue threshold. Reminders queued."},
+  {a:"cfo", label:"CFO Agent", m:"Updated 60-day cash flow forecast after latest invoice postings."},
+  {a:"acct", label:"Accountant Agent", m:"Categorized 6 new expense entries under Packaging & Logistics."},
+  {a:"audit", label:"Auditor Agent", m:"Verified expense receipts against OCR-scanned bills — all matched."},
+  {a:"cfo", label:"CFO Agent", m:"Detected margin compression on Textile line (-3.1% MoM)."},
+  {a:"tax", label:"Tax Agent", m:"Reminder: advance tax installment due in 12 days."},
+  {a:"collect", label:"Collection Agent", m:"Priya Fashion House reminder opened — no payment yet, escalating tone."},
+  {a:"ocr", label:"Document Agent", m:"Watching Invoice Inbox for new uploads — idle."},
+  {a:"sim", label:"Scenario Agent", m:"Cached last 3 what-if runs for comparison."},
+];
+let tapeIdx = 0;
+function timeNow(){
+  return new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+}
+function pushTape(agentClass, message){
+  const line = document.createElement("div");
+  line.className = "tape-line";
+  line.innerHTML = `<span class="t-time">${timeNow()}</span><span class="t-agent ${agentClass}">${message.split(":")[0]}</span><span class="t-msg">${message.split(":").slice(1).join(":").trim()}</span>`;
+  tapeBody.prepend(line);
+  while(tapeBody.children.length > 40) tapeBody.removeChild(tapeBody.lastChild);
+}
+function tickTape(){
+  const item = tapeScript[tapeIdx % tapeScript.length];
+  pushTape(item.a, `${item.label}: ${item.m}`);
+  tapeIdx++;
+}
+tickTape();
+setInterval(tickTape, 4500);
+</script>
+
+</body>
+</html>
