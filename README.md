@@ -9,7 +9,7 @@ pinned: false
 ---
 
 # FinTwin AI — Autonomous Digital CFO
-
+# Application link: https://huggingface.co/spaces/lookinforoshani/fintwin-ai
 A single-page finance dashboard (ledger, collections, invoice OCR, a
 what-if cash-flow simulator, and an "Ask the CFO" chat) backed by a small
 FastAPI proxy that talks to the Anthropic API on the server side, so the
